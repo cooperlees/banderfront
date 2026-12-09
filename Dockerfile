@@ -1,7 +1,7 @@
 FROM python:3.14
 
 RUN mkdir -p /src/src
-COPY pyproject.toml /src
+COPY pyproject.toml README.md LICENSE /src/
 COPY requirements.txt /src
 COPY src/ /src/src
 
