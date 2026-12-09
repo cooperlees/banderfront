@@ -1,4 +1,4 @@
-FROM python:3
+FROM python:3.14
 
 RUN mkdir -p /src/src
 COPY pyproject.toml /src

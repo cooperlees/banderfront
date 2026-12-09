@@ -13,8 +13,8 @@ diagram.
 ## Project facts
 
 - **Python 3.14 only** (`requires-python = ">=3.14"`). Drops 3.7/3.8.
-- **Packaging:** `pyproject.toml` (PEP 517/518, setuptools backend). `setup.py`
-  is legacy and being phased out — prefer editing `pyproject.toml`.
+- **Packaging:** `pyproject.toml` only (PEP 517/518/621, setuptools backend).
+  The legacy `setup.py` has been removed.
 - **Typed package:** ships `src/banderfront/py.typed`; mypy runs in `strict`
   mode (see `[tool.mypy]` in `pyproject.toml`).
 - **Source layout:** `src/banderfront/` — `cache.py` (Redis cache layer),

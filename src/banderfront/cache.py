@@ -4,7 +4,7 @@ import asyncio
 import logging
 from abc import ABC, abstractmethod
 from types import TracebackType
-from typing import cast
+from typing import Self, cast
 
 import redis.asyncio as redis
 from packaging.utils import canonicalize_name
@@ -47,7 +47,7 @@ class RedisBanderCache(BanderCache):
         self.hostname = hostname
         self._pool: redis.Redis | None = None
 
-    async def __aenter__(self) -> "RedisBanderCache":
+    async def __aenter__(self) -> Self:
         self._pool = redis.from_url(
             f"redis://{self.hostname}", decode_responses=True
         )
@@ -97,14 +97,16 @@ class RedisBanderCache(BanderCache):
         self, package_name: str, html: str, serial: str
     ) -> None:
         package_html_key, package_serial_key = self.canon_key_names(package_name)
-        LOG.info(f"Updating Simple Index html for {package_html_key} serial {serial}")
+        LOG.info(
+            "Updating Simple Index html for %s serial %s", package_html_key, serial
+        )
         await asyncio.gather(
             self.pool.set(package_html_key, html),
             self.pool.set(package_serial_key, serial),
         )
 
     async def update_simple_index(self, html: str, serial: str) -> None:
-        LOG.info(f"Updating Root Simple Index html for serial {serial}")
+        LOG.info("Updating Root Simple Index html for serial %s", serial)
         await asyncio.gather(
             self.pool.set(self.index_key, html),
             self.pool.set(self.index_serial_key, serial),
