@@ -4,11 +4,11 @@ on: [push, pull_request]
 
 jobs:
   build:
-    name: bandersnatch CI python ${{ matrix.python-version }} on ${{matrix.os}}
+    name: banderfront CI python ${{ matrix.python-version }} on ${{matrix.os}}
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        python-version: ["3"]
+        python-version: ["3.14"]
         os: [ubuntu-latest]
 
     steps:

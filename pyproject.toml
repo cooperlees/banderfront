@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "banderfront"
 version = "0.0.1.dev0"
 description = "Simple HTTP frontend for a Python Bandersnatch Mirror"
 readme = "README.md"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.14"
 authors = [{name = "Cooper Lees", email = "me@cooperlees.com"}]
 classifiers = [
@@ -20,7 +21,8 @@ dependencies = [
     "aiohttp",
     "bandersnatch",
     "gunicorn",
-    "redis",
+    "packaging",
+    "redis[hiredis]",
     "uvloop",
 ]
 
