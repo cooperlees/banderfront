@@ -3,7 +3,7 @@ attrs==26.1.0
 bandersnatch==8.3.0
 gunicorn==27.0.1
 hiredis==3.5.0
-idna==3.21
+idna==3.22
 multidict==7.2.1
 mypy==2.4.1
 packaging==26.4
