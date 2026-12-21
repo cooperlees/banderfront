@@ -4,7 +4,7 @@ bandersnatch==8.3.0
 gunicorn==27.0.1
 hiredis==3.5.0
 idna==3.22
-multidict==7.2.1
+multidict==7.3.0
 mypy==2.5.0
 packaging==26.4
 redis==8.2.1
