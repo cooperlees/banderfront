@@ -7,6 +7,6 @@ idna==3.22
 multidict==7.2.1
 mypy==2.4.1
 packaging==26.4
-redis==8.2.0
+redis==8.2.1
 uvloop==0.24.0
 yarl==1.25.1
