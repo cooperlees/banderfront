@@ -70,17 +70,31 @@ class RedisBanderCache(BanderCache):
             )
         return self._pool
 
+    async def _set_atomically(self, mapping: dict[str, str]) -> None:
+        """Write all keys in one MULTI/EXEC transaction.
+
+        Readers then never see new HTML paired with an old serial (or vice
+        versa), which separate SETs would allow.
+        """
+        async with self.pool.pipeline(transaction=True) as pipe:
+            for key, value in mapping.items():
+                pipe.set(key, value)
+            await pipe.execute()
+
     async def get_package_simple_index(self, package_name: str) -> str:
         package_html_key, package_serial_key = self.canon_key_names(package_name)
-        serial = cast("str | None", await self.pool.get(package_serial_key))
+        # One MGET so the serials and HTML are a consistent snapshot, never
+        # torn by a concurrent update_package_simple_index()
+        serial, global_serial, html = cast(
+            "list[str | None]",
+            await self.pool.mget(package_serial_key, self.serial_key, package_html_key),
+        )
         if serial is None:
             raise CacheMiss("No serial - need to generate HTML")
 
-        global_serial = cast("str | None", await self.pool.get(self.serial_key))
         if global_serial is None or int(global_serial) > int(serial):
             raise CacheMiss("Index is out of date")
 
-        html = cast("str | None", await self.pool.get(package_html_key))
         if not html:
             raise CacheMiss("HTML is invalid - Regenerate")
 
@@ -100,16 +114,14 @@ class RedisBanderCache(BanderCache):
         LOG.info(
             "Updating Simple Index html for %s serial %s", package_html_key, serial
         )
-        await asyncio.gather(
-            self.pool.set(package_html_key, html),
-            self.pool.set(package_serial_key, serial),
+        await self._set_atomically(
+            {package_html_key: html, package_serial_key: serial}
         )
 
     async def update_simple_index(self, html: str, serial: str) -> None:
         LOG.info("Updating Root Simple Index html for serial %s", serial)
-        await asyncio.gather(
-            self.pool.set(self.index_key, html),
-            self.pool.set(self.index_serial_key, serial),
+        await self._set_atomically(
+            {self.index_key: html, self.index_serial_key: serial}
         )
 
 
